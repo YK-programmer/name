@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adhyyan Zombies — Rate Your Teacher</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --border: #e4e7ec;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --radius: 12px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { padding: 6px 16px; border-radius: 8px; border: none; background: none; cursor: pointer; font-size: 14px; color: var(--muted); font-weight: 500; transition: all 0.15s; }
+  .nav-tab.active { background: var(--accent-light); color: var(--accent); }
+  .nav-tab:hover:not(.active) { background: var(--bg); color: var(--text); }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HOME PAGE */
+  .home-hero { background: var(--surface); border-bottom: 1px solid var(--border); padding: 48px 24px 40px; text-align: center; }
+  .home-hero h1 { font-size: 36px; font-weight: 700; letter-spacing: -1px; margin-bottom: 10px; }
+  .home-hero p { font-size: 16px; color: var(--muted); max-width: 480px; margin: 0 auto 28px; }
+  .search-bar { max-width: 480px; margin: 0 auto; position: relative; }
+  .search-bar input { width: 100%; padding: 12px 44px 12px 16px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: var(--bg); outline: none; transition: border 0.15s; }
+  .search-bar input:focus { border-color: var(--accent); background: #fff; }
+  .search-bar svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+  .filters { max-width: 1100px; margin: 24px auto 0; padding: 0 24px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; cursor: pointer; color: var(--muted); transition: all 0.15s; }
+  .filter-btn.active, .filter-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .teachers-grid { max-width: 1100px; margin: 24px auto 48px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+  .teacher-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 16px; cursor: pointer; transition: all 0.15s; text-align: center; }
+  .teacher-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(37,99,235,0.1); transform: translateY(-2px); }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; margin: 0 auto 12px; color: #fff; }
+  .teacher-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .teacher-subject { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .teacher-score { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .score-badge { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .score-count { font-size: 12px; color: var(--muted); }
+  .no-ratings { font-size: 12px; color: var(--muted); font-style: italic; }
+  .stars { color: #f59e0b; font-size: 13px; }
+
+  /* RATING PAGE */
+  .rating-page-inner { max-width: 640px; margin: 0 auto; padding: 32px 24px 64px; }
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: 14px; cursor: pointer; margin-bottom: 24px; border: none; background: none; font-weight: 500; }
+  .back-btn:hover { text-decoration: underline; }
+
+  .rating-header { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 28px; }
+  .rating-header .avatar { margin: 0; flex-shrink: 0; }
+  .rating-header h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .rating-header p { font-size: 14px; color: var(--muted); }
+
+  .questions-wrap { display: flex; flex-direction: column; gap: 20px; }
+  .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .question-label { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .question-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .slider-wrap { position: relative; }
+  .slider-wrap input[type=range] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .slider-val { text-align: center; font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+
+  .submit-btn { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 28px; transition: background 0.15s; }
+  .submit-btn:hover { background: #1d4ed8; }
+  .submit-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+  .success-msg { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius); padding: 20px; text-align: center; color: var(--success); font-weight: 600; font-size: 16px; margin-top: 24px; display: none; }
+
+  /* LEADERBOARD PAGE */
+  .leaderboard-inner { max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; }
+  .leaderboard-inner h2 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .leaderboard-inner p { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .podium { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 32px; }
+  .podium-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 12px; text-align: center; }
+  .podium-card.first { border-color: #f59e0b; background: #fffbeb; order: 2; }
+  .podium-card.second { order: 1; }
+  .podium-card.third { order: 3; }
+  .podium-rank { font-size: 24px; margin-bottom: 8px; }
+  .podium-name { font-size: 14px; font-weight: 600; margin: 8px 0 4px; }
+  .podium-score { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .podium-sub { font-size: 12px; color: var(--muted); }
+
+  .lb-list { display: flex; flex-direction: column; gap: 10px; }
+  .lb-row { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .lb-rank { font-size: 14px; font-weight: 700; color: var(--muted); width: 28px; text-align: center; flex-shrink: 0; }
+  .lb-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 14px; font-weight: 600; }
+  .lb-subject { font-size: 12px; color: var(--muted); }
+  .lb-score-wrap { text-align: right; }
+  .lb-score { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .lb-votes { font-size: 11px; color: var(--muted); }
+  .lb-bar { height: 4px; background: var(--bg); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .lb-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.6s ease; }
+  .empty-lb { text-align: center; padding: 48px; color: var(--muted); font-size: 15px; }
+
+  @media (max-width: 600px) {
+    .home-hero h1 { font-size: 26px; }
+    .podium { grid-template-columns: 1fr; }
+    .podium-card.first { order: 0; }
+    .podium-card.second { order: 1; }
+    .podium-card.third { order: 2; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">Adhyyan <span>Zombies</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('home')">Teachers</button>
+      <button class="nav-tab" onclick="showPage('leaderboard')">Leaderboard</button>
+    </div>
+  </div>
+</header>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <h1>Rate Your Teacher 🧟</h1>
+    <p>Anonymous, honest ratings from students. Your voice matters — no login, no tracking.</p>
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Search teacher by name or subject..." oninput="filterTeachers()">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Male', this)">Sir</button>
+    <button class="filter-btn" onclick="setFilter('Female', this)">Mam</button>
+    <button class="filter-btn" onclick="setFilter('PTI', this)">PTI</button>
+    <button class="filter-btn" onclick="setFilter('Arts', this)">Arts</button>
+    <button class="filter-btn" onclick="setFilter('Music', this)">Music</button>
+  </div>
+  <div class="teachers-grid" id="teachers-grid"></div>
+</div>
+
+<!-- RATING PAGE -->
+<div id="page-rate" class="page">
+  <div class="rating-page-inner">
+    <button class="back-btn" onclick="showPage('home')">← Back to teachers</button>
+    <div class="rating-header">
+      <div class="avatar" id="rate-avatar"></div>
+      <div>
+        <h2 id="rate-name"></h2>
+        <p id="rate-subject"></p>
+      </div>
+    </div>
+    <div class="questions-wrap" id="questions-wrap"></div>
+    <button class="submit-btn" id="submit-btn" onclick="submitRating()">Submit Rating</button>
+    <div class="success-msg" id="success-msg">✅ Your rating has been submitted anonymously! Thank you.</div>
+  </div>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div id="page-leaderboard" class="page">
+  <div class="leaderboard-inner">
+    <h2>🏆 Leaderboard</h2>
+    <p>Teachers ranked by overall student rating</p>
+    <div class="podium" id="podium"></div>
+    <div class="lb-list" id="lb-list"></div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC8gSnmVIrHha3YceWjAQxhzfRR6hxuNtY",
+    authDomain: "ehdwed-2fbdb.firebaseapp.com",
+    projectId: "ehdwed-2fbdb",
+    storageBucket: "ehdwed-2fbdb.firebasestorage.app",
+    messagingSenderId: "593028564358",
+    appId: "1:593028564358:web:3fd1321d1eed20cc959807"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  window._db = db;
+  window._doc = doc;
+  window._setDoc = setDoc;
+  window._getDoc = getDoc;
+  window._onSnapshot = onSnapshot;
+  window._collection = collection;
+
+  // Listen to all ratings live
+  onSnapshot(collection(db, "ratings"), (snapshot) => {
+    snapshot.forEach((d) => {
+      const data = d.data();
+      const teacher = window.TEACHERS.find(t => t.id === d.id);
+      if (teacher) {
+        teacher.totalScore = data.totalScore || 0;
+        teacher.voteCount = data.voteCount || 0;
+        teacher.avg = teacher.voteCount > 0 ? (teacher.totalScore / teacher.voteCount).toFixed(1) : null;
+      }
+    });
+    renderTeachers();
+    renderLeaderboard();
+  });
+</script>
+
+<script>
+const COLORS = ['#2563eb','#7c3aed','#db2777','#ea580c','#16a34a','#0891b2','#9333ea','#dc2626','#d97706','#059669'];
+
+const TEACHERS = [
+  { id:'manisha', name:'Manisha Mam', subject:'Faculty', gender:'Female' },
+  { id:'chetna', name:'Chetna Mam', subject:'Faculty', gender:'Female' },
+  { id:'bindiya', name:'Bindiya Mam', subject:'Faculty', gender:'Female' },
+  { id:'ravisha', name:'Ravisha Mam', subject:'Faculty', gender:'Female' },
+  { id:'coordinator', name:'Coordinator Mam', subject:'Coordinator', gender:'Female' },
+  { id:'surbhi', name:'Surbhi Mam', subject:'Faculty', gender:'Female' },
+  { id:'meenu', name:'Meenu Mam', subject:'Faculty', gender:'Female' },
+  { id:'shalini', name:'Shalini Mam', subject:'Faculty', gender:'Female' },
+  { id:'manuraj', name:'Manuraj Sir', subject:'Faculty', gender:'Male' },
+  { id:'nitin', name:'Nitin Sir', subject:'Faculty', gender:'Male' },
+  { id:'derick', name:'Derick John Sir', subject:'Faculty', gender:'Male' },
+  { id:'amit', name:'Amit Sir', subject:'Faculty', gender:'Male' },
+  { id:'gaurav', name:'Gaurav Sir', subject:'Faculty', gender:'Male' },
+  { id:'satyam', name:'Satyam Sir', subject:'Faculty', gender:'Male' },
+  { id:'badminton_sir', name:'Badminton Sir', subject:'PTI', gender:'PTI' },
+  { id:'female_pti', name:'Female PTI Mam', subject:'PTI', gender:'PTI' },
+  { id:'khushboo', name:'Khushboo Mam', subject:'Faculty', gender:'Female' },
+  { id:'mansi', name:'Mansi Mam', subject:'Faculty', gender:'Female' },
+  { id:'krati', name:'Krati Mam', subject:'Faculty', gender:'Female' },
+  { id:'kajal', name:'Kajal Mam', subject:'Faculty', gender:'Female' },
+  { id:'shivani', name:'Shivani Mam', subject:'Faculty', gender:'Female' },
+  { id:'isha', name:'Isha Mam', subject:'Faculty', gender:'Female' },
+  { id:'riddhi', name:'Riddhi Mam', subject:'Faculty', gender:'Female' },
+  { id:'anju', name:'Anju Mam', subject:'Faculty', gender:'Female' },
+  { id:'monika', name:'Monika Mam', subject:'Faculty', gender:'Female' },
+  { id:'charvi', name:'Charvi Mam', subject:'Faculty', gender:'Female' },
+  { id:'rimsi', name:'Rimsi Mam', subject:'Faculty', gender:'Female' },
+  { id:'rashmi', name:'Rashmi Mam', subject:'Faculty', gender:'Female' },
+  { id:'vinay', name:'Vinay Khanna Sir', subject:'Faculty', gender:'Male' },
+  { id:'anshu', name:'Anshu Mam', subject:'Faculty', gender:'Female' },
+  { id:'anshu_pahwa', name:'Anshu Pahwa Mam', subject:'Faculty', gender:'Female' },
+  { id:'kashish', name:'Kashish Mam', subject:'Faculty', gender:'Female' },
+  { id:'himanshu', name:'Himanshu Sir', subject:'Faculty', gender:'Male' },
+  { id:'shweta', name:'Shweta Mam', subject:'Faculty', gender:'Female' },
+  { id:'rajneesh', name:'Rajneesh Sir', subject:'Faculty', gender:'Male' },
+  { id:'aashish', name:'Aashish Sir', subject:'Faculty', gender:'Male' },
+  { id:'sonia', name:'Sonia Mam', subject:'Faculty', gender:'Female' },
+  { id:'gpal', name:'Gpal Sir', subject:'Faculty', gender:'Male' },
+  { id:'sonia_brar', name:'Sonia Brar Mam', subject:'Kindergarten', gender:'Female' },
+  { id:'ruchika', name:'Ruchika Mam', subject:'Faculty', gender:'Female' },
+  { id:'music_mam', name:'Music Mam', subject:'Music', gender:'Music' },
+  { id:'shubha', name:'Shubha Mam', subject:'Arts', gender:'Arts' },
+  { id:'art_mam2', name:'Art Mam', subject:'Arts', gender:'Arts' },
+  { id:'preksha', name:'Preksha Mam', subject:'Faculty', gender:'Female' },
+  { id:'harpreet', name:'Harpreet Mam', subject:'Faculty', gender:'Female' },
+].map((t, i) => ({ ...t, color: COLORS[i % COLORS.length], avg: null, voteCount: 0, totalScore: 0 }));
+
+window.TEACHERS = TEACHERS;
+
+const QUESTIONS = [
+  { id:'helpfulness', label:'Helpfulness', desc:'How helpful are they when you need support?' },
+  { id:'strictness', label:'Strictness', desc:'How strict are they in class? (1 = very relaxed, 10 = very strict)' },
+  { id:'teaching', label:'Teaching Quality', desc:'How well do they explain concepts?' },
+  { id:'clarity', label:'Clarity', desc:'How clear and easy to understand are they?' },
+  { id:'approachable', label:'Approachability', desc:'Can you easily approach them with questions?' },
+  { id:'notes', label:'Notes & Resources', desc:'Do they provide good notes and study material?' },
+  { id:'fairness', label:'Fairness in Exams', desc:'Are they fair when it comes to exams and grading?' },
+  { id:'punctuality', label:'Punctuality', desc:'Are they on time and consistent?' },
+  { id:'engagement', label:'Engagement', desc:'How engaging and interesting are their classes?' },
+  { id:'recommend', label:'Would You Recommend?', desc:'Overall, would you recommend this teacher to others?' },
+];
+
+let currentFilter = 'All';
+let currentTeacherId = null;
+
+function getInitials(name) {
+  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (page === 'home') document.querySelectorAll('.nav-tab')[0].classList.add('active');
+  if (page === 'leaderboard') { document.querySelectorAll('.nav-tab')[1].classList.add('active'); renderLeaderboard(); }
+  window.scrollTo(0, 0);
+}
+window.showPage = showPage;
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTeachers();
+}
+window.setFilter = setFilter;
+
+function filterTeachers() { renderTeachers(); }
+window.filterTeachers = filterTeachers;
+
+function renderTeachers() {
+  const query = document.getElementById('search-input').value.toLowerCase();
+  const grid = document.getElementById('teachers-grid');
+  const filtered = TEACHERS.filter(t => {
+    const matchSearch = t.name.toLowerCase().includes(query) || t.subject.toLowerCase().includes(query);
+    const matchFilter = currentFilter === 'All' ||
+      (currentFilter === 'Male' && t.gender === 'Male') ||
+      (currentFilter === 'Female' && t.gender === 'Female') ||
+      (currentFilter === 'PTI' && t.subject === 'PTI') ||
+      (currentFilter === 'Arts' && t.subject === 'Arts') ||
+      (currentFilter === 'Music' && t.subject === 'Music');
+    return matchSearch && matchFilter;
+  });
+
+  grid.innerHTML = filtered.map(t => `
+    <div class="teacher-card" onclick="openRating('${t.id}')">
+      <div class="avatar" style="background:${t.color}">${getInitials(t.name)}</div>
+      <div class="teacher-name">${t.name}</div>
+      <div class="teacher-subject">${t.subject}</div>
+      <div class="teacher-score">
+        ${t.avg ? `<span class="score-badge">${t.avg}</span><span class="score-count">/ 10 · ${t.voteCount} vote${t.voteCount !== 1 ? 's' : ''}</span>` : `<span class="no-ratings">No ratings yet</span>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+function openRating(id) {
+  const t = TEACHERS.find(t => t.id === id);
+  if (!t) return;
+  currentTeacherId = id;
+
+  document.getElementById('rate-avatar').style.background = t.color;
+  document.getElementById('rate-avatar').textContent = getInitials(t.name);
+  document.getElementById('rate-name').textContent = t.name;
+  document.getElementById('rate-subject').textContent = t.subject;
+
+  const wrap = document.getElementById('questions-wrap');
+  wrap.innerHTML = QUESTIONS.map(q => `
+    <div class="question-card">
+      <div class="question-label">${q.label}</div>
+      <div class="question-desc">${q.desc}</div>
+      <div class="slider-val" id="val-${q.id}">5</div>
+      <div class="slider-wrap">
+        <input type="range" min="1" max="10" value="5" id="slider-${q.id}" oninput="document.getElementById('val-${q.id}').textContent=this.value">
+        <div class="slider-labels"><span>1 — Low</span><span>10 — High</span></div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-btn').style.display = 'block';
+  document.getElementById('success-msg').style.display = 'none';
+  showPage('rate');
+}
+window.openRating = openRating;
+
+async function submitRating() {
+  const db = window._db;
+  if (!db || !currentTeacherId) return;
+
+  const scores = QUESTIONS.map(q => parseInt(document.getElementById('slider-' + q.id).value));
+  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+
+  const ref = window._doc(db, 'ratings', currentTeacherId);
+  const snap = await window._getDoc(ref);
+  const existing = snap.exists() ? snap.data() : { totalScore: 0, voteCount: 0 };
+
+  await window._setDoc(ref, {
+    totalScore: existing.totalScore + avg,
+    voteCount: existing.voteCount + 1,
+    lastUpdated: new Date().toISOString()
+  });
+
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').style.display = 'none';
+  document.getElementById('success-msg').style.display = 'block';
+}
+window.submitRating = submitRating;
+
+function renderLeaderboard() {
+  const rated = TEACHERS.filter(t => t.avg !== null).sort((a, b) => b.avg - a.avg);
+  const unrated = TEACHERS.filter(t => t.avg === null);
+
+  const podiumEl = document.getElementById('podium');
+  const listEl = document.getElementById('lb-list');
+
+  if (rated.length === 0) {
+    podiumEl.innerHTML = '';
+    listEl.innerHTML = '<div class="empty-lb">No ratings yet. Be the first to rate a teacher!</div>';
+    return;
+  }
+
+  const top3 = rated.slice(0, 3);
+  const medals = ['🥇', '🥈', '🥉'];
+  const classes = ['first', 'second', 'third'];
+  podiumEl.innerHTML = top3.map((t, i) => `
+    <div class="podium-card ${classes[i]}">
+      <div class="podium-rank">${medals[i]}</div>
+      <div class="avatar" style="background:${t.color};width:48px;height:48px;font-size:16px;margin:0 auto">${getInitials(t.name)}</div>
+      <div class="podium-name">${t.name}</div>
+      <div class="podium-score">${t.avg}</div>
+      <div class="podium-sub">${t.voteCount} vote${t.voteCount !== 1 ? 's' : ''}</div>
+    </div>
+  `).join('');
+
+  const rest = rated.slice(3).concat(unrated);
+  listEl.innerHTML = rest.map((t, i) => `
+    <div class="lb-row">
+      <div class="lb-rank">#${i + 4}</div>
+      <div class="lb-avatar" style="background:${t.color}">${getInitials(t.name)}</div>
+      <div class="lb-info">
+        <div class="lb-name">${t.name}</div>
+        <div class="lb-subject">${t.subject}</div>
+        ${t.avg ? `<div class="lb-bar"><div class="lb-bar-fill" style="width:${(t.avg/10)*100}%"></div></div>` : ''}
+      </div>
+      <div class="lb-score-wrap">
+        ${t.avg ? `<div class="lb-score">${t.avg}</div><div class="lb-votes">${t.voteCount} vote${t.voteCount !== 1 ? 's' : ''}</div>` : '<div class="lb-votes">No ratings</div>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+renderTeachers();
+</script>
+</body>
+</html>
